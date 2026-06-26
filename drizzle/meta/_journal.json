@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1782437875623,
+      "tag": "0000_material_major_mapleleaf",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1782438035507,
+      "tag": "0001_sleepy_trish_tilby",
+      "breakpoints": true
+    }
+  ]
 }
