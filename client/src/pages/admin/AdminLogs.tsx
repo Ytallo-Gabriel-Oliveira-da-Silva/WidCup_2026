@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { RefreshCw } from "lucide-react";
@@ -8,19 +9,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export default function AdminLogs() {
   const [, navigate] = useLocation();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const [page, setPage] = useState(1);
   const [levelFilter, setLevelFilter] = useState<string | undefined>(undefined);
   const [typeFilter, setTypeFilter] = useState<string | undefined>(undefined);
 
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
   const { data, isLoading, refetch } = trpc.adminLogs.list.useQuery(
     { page, limit: 50, level: levelFilter, type: typeFilter },
     { refetchInterval: 15000 }
   );
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   const levelBadge = (level: string) => {
     const map: Record<string, string> = {

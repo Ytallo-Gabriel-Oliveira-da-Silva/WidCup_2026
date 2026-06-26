@@ -33,6 +33,8 @@ import {
   getSystemLogsPaginated,
   getWaitlistByEmail,
   getWaitlistCount,
+  getWaitlistTodayCount,
+  getWaitlistYesterdayCount,
   getWaitlistPaginated,
   getWaitlistRegistrationsLast30Days,
   incrementEmailAttempts,
@@ -286,9 +288,11 @@ export const appRouter = router({
   // ─── Admin: Dashboard ────────────────────────────────────────────────────────
   dashboard: router({
     stats: adminProcedure.query(async () => {
-      const [waitlistCount, emailStats, downloadStats, recentWaitlist, recentLogs, registrations30d, settings] =
+      const [waitlistCount, todayCount, yesterdayCount, emailStats, downloadStats, recentWaitlist, recentLogs, registrations30d, settings] =
         await Promise.all([
           getWaitlistCount(),
+          getWaitlistTodayCount(),
+          getWaitlistYesterdayCount(),
           getEmailStats(),
           getDownloadStats(),
           getRecentWaitlist(5),
@@ -297,15 +301,28 @@ export const appRouter = router({
           getAllSettings(),
         ]);
 
+      // Calculate server uptime from process.uptime()
+      const uptimeSeconds = process.uptime();
+      const uptimeDays = Math.floor(uptimeSeconds / 86400);
+      const uptimeHours = Math.floor((uptimeSeconds % 86400) / 3600);
+      const uptimeStr = uptimeDays > 0
+        ? `${uptimeDays}d ${uptimeHours}h`
+        : uptimeHours > 0
+        ? `${uptimeHours}h ${Math.floor((uptimeSeconds % 3600) / 60)}m`
+        : `${Math.floor(uptimeSeconds / 60)}m`;
+
       return {
         waitlistCount,
+        todayCount,
+        yesterdayCount,
         emailStats,
         downloadStats,
         recentWaitlist,
         recentLogs,
         registrations30d,
         appStatus: settings.app_status || "development",
-        appVersion: settings.system_version || "1.0.0",
+        appVersion: settings.app_version || "1.0.0",
+        serverUptime: uptimeStr,
       };
     }),
   }),

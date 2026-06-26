@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Circle, RefreshCw, Server, Database, Mail, HardDrive, Globe, Shield } from "lucide-react";
@@ -7,14 +8,14 @@ import { Button } from "@/components/ui/button";
 
 export default function AdminStatus() {
   const [, navigate] = useLocation();
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const { data: health, isLoading, refetch } = trpc.adminHealth.check.useQuery(undefined, {
     refetchInterval: 15000,
   });
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   const checks = [
     { key: "server", label: "Servidor", icon: Server, desc: "Servidor Node.js principal" },

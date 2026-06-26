@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Search, Users, Download } from "lucide-react";
@@ -8,16 +9,16 @@ import { Button } from "@/components/ui/button";
 
 export default function AdminWaitlist() {
   const [, navigate] = useLocation();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
 
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
   const { data, isLoading } = trpc.adminWaitlist.list.useQuery({ page, limit: 20, search });
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

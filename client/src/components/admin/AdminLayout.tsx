@@ -46,12 +46,15 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
   const [location, navigate] = useWouterLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const logoutMutation = trpc.admin.logout.useMutation({
-    onSuccess: () => {
-      toast.success("Sessão encerrada");
-      navigate("/admin/login");
-    },
-  });
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // ignore
+    }
+    toast.success("Sessão encerrada");
+    navigate("/admin/login");
+  };
 
   const { data: healthData } = trpc.adminHealth.check.useQuery(undefined, {
     refetchInterval: 30000,
@@ -66,11 +69,10 @@ export default function AdminLayout({ children, title, subtitle }: AdminLayoutPr
       {/* Logo */}
       <div className="px-5 py-5 border-b border-[#1f1f1f]">
         <div className="flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-green-400" />
-          <div>
-            <span className="font-black text-white text-lg leading-none">WIDCUP</span>
-            <span className="text-green-400 font-black text-lg leading-none"> 2026</span>
-          </div>
+          <Trophy className="w-6 h-6 text-yellow-400 flex-shrink-0" />
+          <span className="font-black text-lg text-white leading-tight">
+            WIDCUP <span className="text-green-400">2026</span>
+          </span>
         </div>
         <p className="text-gray-600 text-xs mt-1 uppercase tracking-wider">Painel Administrativo</p>
       </div>
@@ -111,7 +113,7 @@ export default function AdminLayout({ children, title, subtitle }: AdminLayoutPr
           </div>
         </div>
         <button
-          onClick={() => logoutMutation.mutate()}
+          onClick={handleLogout}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-[#1a1a1a] transition-all"
         >
           <LogOut className="w-4 h-4" />

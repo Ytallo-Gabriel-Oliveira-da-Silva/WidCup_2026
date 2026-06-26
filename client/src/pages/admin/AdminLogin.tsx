@@ -4,35 +4,48 @@ import { motion } from "framer-motion";
 import { Trophy, Lock, Eye, EyeOff, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useAdmin } from "@/contexts/AdminContext";
 
 export default function AdminLogin() {
   const [, navigate] = useLocation();
+  const { isAuthenticated, refresh } = useAdmin();
   const [key, setKey] = useState("");
   const [showKey, setShowKey] = useState(false);
+  const [isPending, setIsPending] = useState(false);
 
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
-  const loginMutation = trpc.admin.login.useMutation({
-    onSuccess: () => {
-      toast.success("Acesso autorizado!");
-      navigate("/admin/dashboard");
-    },
-    onError: (err) => {
-      toast.error(err.message || "Chave inválida.");
-    },
-  });
-
+  // If already authenticated, go to dashboard
   useEffect(() => {
-    if (!checkLoading && checkData?.authenticated) {
+    if (isAuthenticated) {
       navigate("/admin/dashboard");
     }
-  }, [checkData, checkLoading, navigate]);
+  }, [isAuthenticated, navigate]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!key.trim()) return;
-    loginMutation.mutate({ key: key.trim() });
+    if (!key.trim() || isPending) return;
+    setIsPending(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: key.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success("Acesso autorizado!");
+        // Refresh auth state so AdminContext knows we're logged in
+        await refresh();
+        navigate("/admin/dashboard");
+      } else {
+        toast.error(data.error || "Chave inválida.");
+      }
+    } catch {
+      toast.error("Erro de conexão. Tente novamente.");
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -50,8 +63,10 @@ export default function AdminLogin() {
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Trophy className="w-8 h-8 text-green-400" />
-            <span className="font-black text-2xl">WIDCUP <span className="text-green-400">2026</span></span>
+            <Trophy className="w-8 h-8 text-yellow-400" />
+            <span className="font-black text-2xl text-white">
+              WIDCUP <span className="text-green-400">2026</span>
+            </span>
           </div>
           <p className="text-gray-500 text-sm">Painel Administrativo</p>
         </div>
@@ -91,10 +106,10 @@ export default function AdminLogin() {
 
             <Button
               type="submit"
-              disabled={loginMutation.isPending || !key.trim()}
+              disabled={isPending || !key.trim()}
               className="w-full bg-green-400 hover:bg-green-300 text-black font-bold h-12 rounded-xl transition-all"
             >
-              {loginMutation.isPending ? "Verificando..." : "Acessar Painel"}
+              {isPending ? "Verificando..." : "Acessar Painel"}
             </Button>
           </form>
 

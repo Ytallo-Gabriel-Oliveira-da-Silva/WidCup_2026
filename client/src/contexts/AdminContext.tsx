@@ -1,39 +1,56 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { trpc } from "@/lib/trpc";
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import { useLocation } from "wouter";
 
 interface AdminContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
+  refresh: () => Promise<void>;
   logout: () => void;
 }
 
 const AdminContext = createContext<AdminContextType>({
   isAuthenticated: false,
   isLoading: true,
+  refresh: async () => {},
   logout: () => {},
 });
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [, navigate] = useLocation();
-  const { data, isLoading } = trpc.admin.check.useQuery(undefined, {
-    retry: false,
-    refetchInterval: 5 * 60 * 1000, // re-check every 5 minutes
-  });
-  const logoutMutation = trpc.admin.logout.useMutation({
-    onSuccess: () => navigate("/admin/login"),
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const logout = () => logoutMutation.mutate();
+  const checkAuth = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/check", { credentials: "include" });
+      const data = await res.json();
+      setIsAuthenticated(data.authenticated === true);
+    } catch {
+      setIsAuthenticated(false);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkAuth();
+    // Re-check every 5 minutes to keep session alive
+    const interval = setInterval(checkAuth, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [checkAuth]);
+
+  const logout = useCallback(async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // ignore
+    }
+    setIsAuthenticated(false);
+    navigate("/admin/login");
+  }, [navigate]);
 
   return (
-    <AdminContext.Provider
-      value={{
-        isAuthenticated: data?.authenticated ?? false,
-        isLoading,
-        logout,
-      }}
-    >
+    <AdminContext.Provider value={{ isAuthenticated, isLoading, refresh: checkAuth, logout }}>
       {children}
     </AdminContext.Provider>
   );

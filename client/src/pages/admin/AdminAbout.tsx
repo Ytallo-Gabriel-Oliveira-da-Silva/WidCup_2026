@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Trophy, Info, Code, Heart } from "lucide-react";
@@ -6,12 +7,12 @@ import { trpc } from "@/lib/trpc";
 
 export default function AdminAbout() {
   const [, navigate] = useLocation();
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const { data: settings } = trpc.adminSettings.get.useQuery();
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   return (
     <AdminLayout title="Sobre" subtitle="Informações do sistema">

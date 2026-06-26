@@ -124,6 +124,27 @@ export async function getWaitlistCount() {
   return Number(result[0]?.count ?? 0);
 }
 
+export async function getWaitlistTodayCount() {
+  const db = await getDb();
+  if (!db) return 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const result = await db.select({ count: sql<number>`COUNT(*)` }).from(waitlist).where(gte(waitlist.createdAt, today));
+  return Number(result[0]?.count ?? 0);
+}
+
+export async function getWaitlistYesterdayCount() {
+  const db = await getDb();
+  if (!db) return 0;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setHours(0, 0, 0, 0);
+  const endOfYesterday = new Date(yesterday);
+  endOfYesterday.setHours(23, 59, 59, 999);
+  const result = await db.select({ count: sql<number>`COUNT(*)` }).from(waitlist).where(sql`${waitlist.createdAt} >= ${yesterday} AND ${waitlist.createdAt} <= ${endOfYesterday}`);
+  return Number(result[0]?.count ?? 0);
+}
+
 export async function getWaitlistPaginated(page: number, limit: number, search?: string) {
   const db = await getDb();
   if (!db) return { items: [], total: 0 };
@@ -155,9 +176,10 @@ export async function getWaitlistRegistrationsLast30Days() {
   const db = await getDb();
   if (!db) return [];
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  // Use DATE(MIN(createdAt)) to satisfy only_full_group_by sql_mode in TiDB/MySQL strict mode
   return db
     .select({
-      date: sql<string>`DATE(${waitlist.createdAt})`,
+      date: sql<string>`DATE(MIN(${waitlist.createdAt}))`,
       count: sql<number>`COUNT(*)`,
     })
     .from(waitlist)

@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Save, Settings } from "lucide-react";
@@ -9,7 +10,7 @@ import { toast } from "sonner";
 
 export default function AdminSettings() {
   const [, navigate] = useLocation();
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const { data: settings, refetch } = trpc.adminSettings.get.useQuery();
   const updateMutation = trpc.adminSettings.update.useMutation({
     onSuccess: () => { toast.success("Configurações salvas!"); refetch(); },
@@ -19,8 +20,8 @@ export default function AdminSettings() {
   const [form, setForm] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   useEffect(() => {
     if (settings) setForm(settings);

@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,7 +30,7 @@ type LaunchStep = {
 
 export default function AdminLaunch() {
   const [, navigate] = useLocation();
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const { data: stats } = trpc.dashboard.stats.useQuery();
   const { data: files } = trpc.adminFiles.list.useQuery();
   const { data: appStatusData, refetch: refetchStatus } = trpc.appStatus.get.useQuery();
@@ -54,8 +55,8 @@ export default function AdminLaunch() {
   });
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   useEffect(() => {
     if (appStatusData?.status === "published") setLaunched(true);

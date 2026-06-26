@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Upload, Trash2, CheckCircle, Archive } from "lucide-react";
@@ -9,7 +10,7 @@ import { toast } from "sonner";
 
 export default function AdminFiles() {
   const [, navigate] = useLocation();
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const { data: files, refetch } = trpc.adminFiles.list.useQuery();
   const uploadMutation = trpc.adminFiles.upload.useMutation({
     onSuccess: () => { toast.success("Arquivo enviado com sucesso!"); refetch(); },
@@ -26,8 +27,8 @@ export default function AdminFiles() {
   const [iosVersion, setIosVersion] = useState("1.0.0");
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   const handleUpload = async (
     file: File,

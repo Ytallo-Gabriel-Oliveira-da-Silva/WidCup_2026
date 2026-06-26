@@ -76,9 +76,9 @@ function AppMockup() {
         </div>
         {/* App header */}
         <div className="px-4 pb-2 border-b border-[#1a1a1a]">
-          <div className="flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-green-400" />
-            <span className="text-white font-bold text-sm">WIDCUP 2026</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-base">🏆</span>
+            <span className="font-black text-sm text-white">WIDCUP <span className="text-green-400">2026</span></span>
           </div>
         </div>
         {/* Live match */}
@@ -237,12 +237,10 @@ export default function LandingPage() {
   ];
 
   const screenshots = [
-    { title: "Partida ao Vivo", emoji: "⚽" },
-    { title: "Calendário", emoji: "📅" },
-    { title: "Competições", emoji: "🏆" },
-    { title: "Estatísticas", emoji: "📊" },
-    { title: "Favoritos", emoji: "❤️" },
-    { title: "Configurações", emoji: "⚙️" },
+    { title: "Home", img: "/manus-storage/app-home_05d62ac2.png" },
+    { title: "Calendário", img: "/manus-storage/app-calendario_87379c07.png" },
+    { title: "Competições", img: "/manus-storage/app-competicoes_243dbb82.png" },
+    { title: "Estatísticas", img: "/manus-storage/app-estatisticas_4e2e35fe.png" },
   ];
 
   const roadmap = [
@@ -268,10 +266,8 @@ export default function LandingPage() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-[#1a1a1a]">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
-            <Trophy className="w-6 h-6 text-green-400" />
-            <span className="font-black text-xl tracking-tight">
-              WIDCUP <span className="text-green-400">2026</span>
-            </span>
+            <span className="text-2xl">🏆</span>
+            <span className="font-black text-xl text-white">WIDCUP <span className="text-green-400">2026</span></span>
           </div>
           <div className="hidden md:flex items-center gap-8">
             {[
@@ -535,7 +531,7 @@ export default function LandingPage() {
             <p className="text-green-400 text-sm font-semibold uppercase tracking-wider mb-3">Screenshots</p>
             <h2 className="text-4xl font-black">Conheça o app por dentro</h2>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-4xl mx-auto">
             {screenshots.map((screen, i) => (
               <motion.div
                 key={i}
@@ -543,10 +539,17 @@ export default function LandingPage() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="bg-[#111] border border-[#1f1f1f] rounded-2xl overflow-hidden aspect-[9/16] flex flex-col items-center justify-center hover:border-green-400/30 transition-colors cursor-pointer"
+                className="group relative bg-[#111] border border-[#1f1f1f] rounded-2xl overflow-hidden aspect-[9/16] hover:border-green-400/40 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-green-400/10"
               >
-                <div className="text-4xl mb-3">{screen.emoji}</div>
-                <p className="text-gray-400 text-xs font-medium text-center px-2">{screen.title}</p>
+                <img
+                  src={screen.img}
+                  alt={`WidCup 2026 - ${screen.title}`}
+                  className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3">
+                  <p className="text-white text-xs font-semibold text-center">{screen.title}</p>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -619,9 +622,11 @@ export default function LandingPage() {
                 Nosso objetivo é simples: deixar você mais perto de cada lance, cada gol e cada emoção.
               </p>
               <div className="flex items-center gap-4 bg-[#0d0d0d] border border-[#1f1f1f] rounded-2xl p-5">
-                <div className="w-12 h-12 bg-green-400/20 rounded-full flex items-center justify-center text-xl">
-                  YG
-                </div>
+                <img
+                  src="/manus-storage/ytallo-gabriel_fd069c4a.webp"
+                  alt="Ytallo Gabriel"
+                  className="w-14 h-14 rounded-full object-cover border-2 border-green-400/30 flex-shrink-0"
+                />
                 <div>
                   <p className="text-gray-400 text-sm">Desenvolvido por</p>
                   <p className="text-white font-bold">Ytallo Gabriel</p>
@@ -655,8 +660,8 @@ export default function LandingPage() {
             {/* Brand */}
             <div className="lg:col-span-1">
               <div className="flex items-center gap-2 mb-4">
-                <Trophy className="w-5 h-5 text-green-400" />
-                <span className="font-black text-lg">WIDCUP <span className="text-green-400">2026</span></span>
+                <span className="text-xl">🏆</span>
+                <span className="font-black text-lg text-white">WIDCUP <span className="text-green-400">2026</span></span>
               </div>
               <p className="text-gray-500 text-sm leading-relaxed">A Copa do Mundo na palma da sua mão.</p>
             </div>
@@ -681,22 +686,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Social */}
-            <div>
-              <p className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Siga-nos</p>
-              <div className="flex gap-3">
-                {[
-                  { icon: Twitter, href: appStatus?.socialTwitter || "#" },
-                  { icon: Instagram, href: appStatus?.socialInstagram || "#" },
-                  { icon: Youtube, href: appStatus?.socialYoutube || "#" },
-                ].map((social, i) => (
-                  <a key={i} href={social.href} target="_blank" rel="noopener noreferrer"
-                    className="w-9 h-9 bg-[#111] border border-[#1f1f1f] rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:border-green-400/50 transition-all">
-                    <social.icon className="w-4 h-4" />
-                  </a>
-                ))}
-              </div>
-            </div>
+
           </div>
 
           <div className="border-t border-[#1a1a1a] pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">

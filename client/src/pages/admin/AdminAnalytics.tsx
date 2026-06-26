@@ -1,3 +1,4 @@
+import { useAdmin } from "@/contexts/AdminContext";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { BarChart3, Download, Users, TrendingUp } from "lucide-react";
@@ -17,13 +18,13 @@ import {
 
 export default function AdminAnalytics() {
   const [, navigate] = useLocation();
-  const { data: checkData, isLoading: checkLoading } = trpc.admin.check.useQuery();
+  const { isAuthenticated, isLoading: authLoading } = useAdmin();
   const { data: stats } = trpc.dashboard.stats.useQuery(undefined, { refetchInterval: 30000 });
   const { data: downloadStats } = trpc.adminDownloads.stats.useQuery(undefined, { refetchInterval: 30000 });
 
   useEffect(() => {
-    if (!checkLoading && !checkData?.authenticated) navigate("/admin/login");
-  }, [checkData, checkLoading, navigate]);
+    if (!authLoading && !isAuthenticated) navigate("/admin/login");
+  }, [isAuthenticated, authLoading, navigate]);
 
   // Build chart data
   const chartData = (() => {

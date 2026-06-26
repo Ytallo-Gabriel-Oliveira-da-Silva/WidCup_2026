@@ -16,6 +16,7 @@ import AdminWaitlist from "./pages/admin/AdminWaitlist";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminAbout from "./pages/admin/AdminAbout";
 import LandingPage from "./pages/LandingPage";
+import { AdminProvider } from "./contexts/AdminContext";
 
 function Router() {
   return (
@@ -47,10 +48,13 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
-        <TooltipProvider>
-          <Toaster richColors position="top-right" />
-          <Router />
-        </TooltipProvider>
+        {/* AdminProvider wraps everything so all admin pages share auth state */}
+        <AdminProvider>
+          <TooltipProvider>
+            <Toaster richColors position="top-right" />
+            <Router />
+          </TooltipProvider>
+        </AdminProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
